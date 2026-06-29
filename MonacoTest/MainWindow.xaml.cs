@@ -38,5 +38,13 @@ namespace MonacoTest
 
 
         }
+
+        private async void InitWebView()
+        {
+            await WebView.EnsureCoreWebView2Async();
+            string folderPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets");
+            WebView.CoreWebView2.SetVirtualHostNameToFolderMapping("myapp.local", folderPath, Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
+
+        }
     }
 }
