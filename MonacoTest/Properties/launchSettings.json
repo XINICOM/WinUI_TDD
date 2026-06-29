@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "MonacoTest (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "MonacoTest (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
