@@ -2,44 +2,39 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Monaco Editor</title>
-    <!-- 让页面全屏显示 -->
+    <title>Monaco Editor with C# Language Server</title>
     <style>
         body, html, #container {
             width: 100%;
             height: 100%;
             margin: 0;
             padding: 0;
+            background: #1e1e1e;
         }
     </style>
 </head>
 <body>
     <div id="container"></div>
+
     <script src="vs/loader.js"></script>
     <script>
         require.config({ paths: { 'vs': 'vs' } });
-        window.onload = function() {
+        window.onload = function () {
             require(['vs/editor/editor.main'], function () {
                 var editor = monaco.editor.create(document.getElementById('container'), {
-                    value: '在这里开始你的代码吧！',
-                    language: 'markdown',
+                    value: 'using System;\n\npublic class Program\n{\n    public static void Main()\n    {\n        Console.WriteLine("Hello World!");\n    }\n}',
+                    language: 'csharp',
                     // theme: 'vs-dark'
                 });
 
+                // 暴露给外部用于加载文件
                 window.loadFileContent = function (fileContent) {
                     editor.setValue(fileContent);
                     editor.setScrollTop(0);
                     console.log('文件内容已加载，长度：' + fileContent.length);
-                    monaco.editor.setModelLanguage(editor.getModel(), "csharp");
                 };
 
-
-
-
-
-
-                // --- 核心交互：监听内容变化 ---
-                // 当用户输入时，会触发这个事件
+                // 监听内容变化
                 editor.onDidChangeModelContent(() => {
                     var code = editor.getValue();
                     window.chrome.webview.postMessage(code);
@@ -47,6 +42,60 @@
                 window.chrome.webview.postMessage("MONACO_READY");
             });
         };
+    </script>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "monaco-languageclient": "https://cdn.jsdelivr.net/npm/monaco-languageclient@6.5.0/dist/index.js",
+                "vscode-ws-jsonrpc": "https://cdn.jsdelivr.net/npm/vscode-ws-jsonrpc@2.0.1/dist/index.js",
+                "vscode-jsonrpc": "https://cdn.jsdelivr.net/npm/vscode-jsonrpc@8.0.0/dist/index.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import { LanguageClient, MonacoLanguageClient, CloseAction, ErrorAction } from 'monaco-languageclient';
+        import { WebSocketMessageReader, WebSocketMessageWriter, toSocket } from 'vscode-ws-jsonrpc';
+
+        // 创建 WebSocket 连接
+        const socket = new WebSocket('ws://localhost:3000');
+
+        socket.onopen = () => {
+            console.log('WebSocket connected to language server');
+
+            const reader = new WebSocketMessageReader(socket);
+            const writer = new WebSocketMessageWriter(socket);
+
+            // 创建语言客户端
+            const languageClient = new LanguageClient({
+                name: 'C# Language Client',
+                clientOptions: {
+                    documentSelector: ['csharp'],
+                    workspaceFolder: {
+                        uri: 'file:///D:/ZYC/VSDevelope/WinUI_TDD/MonacoTest/bin/x64/Debug/net8.0-windows10.0.19041.0/win-x64'
+                    }
+                },
+                connectionProvider: {
+                    get: () => ({ reader, writer })
+                }
+            });
+
+            // 启动客户端
+            languageClient.start();
+            console.log('Language client started');
+        };
+
+        socket.onerror = (error) => {
+            console.error('WebSocket error:', error);
+        };
+
+        socket.onclose = () => {
+            console.log('WebSocket connection closed');
+        };
+
+        // 连接状态指示
+        console.log('Attempting to connect to language server at ws://localhost:3000');
     </script>
 </body>
 </html>
