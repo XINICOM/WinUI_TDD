@@ -39,6 +39,10 @@
                         Click="Action_ClickAsync"
                         HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Center" />
+                <Button Content="FILE"
+                        Click="OpenFile_ClickAsync"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center" />
             </StackPanel>
         </Grid>
     </Grid>

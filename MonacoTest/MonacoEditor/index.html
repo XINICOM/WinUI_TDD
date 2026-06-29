@@ -25,6 +25,19 @@
                     language: 'markdown',
                     // theme: 'vs-dark'
                 });
+
+                window.loadFileContent = function (fileContent) {
+                    editor.setValue(fileContent);
+                    editor.setScrollTop(0);
+                    console.log('文件内容已加载，长度：' + fileContent.length);
+                    monaco.editor.setModelLanguage(editor.getModel(), "csharp");
+                };
+
+
+
+
+
+
                 // --- 核心交互：监听内容变化 ---
                 // 当用户输入时，会触发这个事件
                 editor.onDidChangeModelContent(() => {

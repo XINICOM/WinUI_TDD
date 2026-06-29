@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using Microsoft.Web.WebView2.Core;
+using Microsoft.Windows.Storage.Pickers;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -99,10 +100,45 @@ namespace MonacoTest
 
                 monaco.editor.create(container, {
                     theme: 'custom-theme',
-                    // 其他默认参数...
                 });
                 """;
             await WebView.CoreWebView2.ExecuteScriptAsync(script);
+        }
+
+        private async void OpenFile_ClickAsync(object sender, RoutedEventArgs e)
+        {
+            var fp = new FileOpenPicker(AppWindow.Id)
+            {
+                SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+                CommitButtonText = "选择文件夹",
+                ViewMode = PickerViewMode.List,
+            };
+            fp.FileTypeFilter.Add("*");
+            var result = await fp.PickSingleFileAsync();
+            if (result is not null)
+            {
+                try
+                {
+                    string fileContent = await File.ReadAllTextAsync(result.Path);
+                    string escapedContent = fileContent.Replace("\\", "\\\\")
+                                                       .Replace("\"", "\\\"")
+                                                       .Replace("\n", "\\n")
+                                                       .Replace("\r", "\\r");
+                    string script = $"window.loadFileContent(\"{escapedContent}\");";
+                    //string script = $"monaco.editor.getModels()[0].setValue('{escapedContent}');";
+                    //string script = $"window.loadFileContent('{escapedContent}');";
+                    await WebView.CoreWebView2.ExecuteScriptAsync(script);
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"打开文件失败: {ex.Message}");
+                }
+            }
+            else
+            {
+                return;
+            }
+
         }
     }
 }
