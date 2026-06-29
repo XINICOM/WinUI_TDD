@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
+using Microsoft.Web.WebView2.Core;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -39,14 +40,36 @@ namespace MonacoTest
             InitWebView();
         }
 
+        /// <summary>
+        /// 初始化 WebView2 使其实现 MonacoEditor 功能
+        /// </summary>
         private async void InitWebView()
         {
             await WebView.EnsureCoreWebView2Async();
             string folderPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MonacoEditor");
-
-            Debug.WriteLine(folderPath);
-            WebView.CoreWebView2.SetVirtualHostNameToFolderMapping("myapp.local", folderPath, Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
+            WebView.CoreWebView2.SetVirtualHostNameToFolderMapping("myapp.local", folderPath, CoreWebView2HostResourceAccessKind.Allow);
             WebView.Source = new Uri("https://myapp.local/index.html");
+
+            WebView.WebMessageReceived += WebView_WebMessageReceived;
+
+            // todo
+            string script = "monaco.editor.getModels()[0].getValue();";
+            string content = await WebView.CoreWebView2.ExecuteScriptAsync(script);
+            Debug.WriteLine(content);
+        }
+
+        private void WebView_WebMessageReceived(WebView2 sender, CoreWebView2WebMessageReceivedEventArgs args)
+        {
+            string message = args.TryGetWebMessageAsString();
+            if (message == "MONACO_READY")
+            {
+                Debug.WriteLine("READY!!!");
+                return;
+            }
+            string[] messageLines = [.. message.Split(Environment.NewLine).Select(x => ">>>" + x)];
+            // todo
+            Debug.WriteLine("====================" + DateTime.Now + "====================");
+            Debug.WriteLine(string.Join(Environment.NewLine, messageLines));
         }
     }
 }
