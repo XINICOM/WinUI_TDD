@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Monaco Editor</title>
+    <!-- 让页面全屏显示 -->
+    <style>
+        body, html, #container {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+
+    <!-- 加载 Monaco Editor 的加载器 -->
+    <script src="vs/loader.js"></script>
+    <script>
+        // 告诉加载器去哪里找 Monaco 的核心库
+        require.config({ paths: { 'vs': 'vs' } });
+
+        // 等待页面和 Monaco 都准备好
+        window.onload = function() {
+            require(['vs/editor/editor.main'], function () {
+                // 创建编辑器实例
+                var editor = monaco.editor.create(document.getElementById('container'), {
+                    value: '// 在这里开始你的代码吧！',
+                    language: 'javascript',
+                    theme: 'vs-dark' // 使用深色主题
+                });
+
+                // --- 核心交互：监听内容变化 ---
+                // 当用户输入时，会触发这个事件
+                editor.onDidChangeModelContent(() => {
+                    var code = editor.getValue();
+                    // 通过 WebView2 的 API 把内容发送给 C# 端
+                    window.chrome.webview.postMessage(code);
+                });
+
+                // 初始化完成后，可以通知 C# 端编辑器已就绪
+                window.chrome.webview.postMessage("MONACO_READY");
+            });
+        };
+    </script>
+</body>
+</html>

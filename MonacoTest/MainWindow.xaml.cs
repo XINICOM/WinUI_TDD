@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
@@ -35,16 +36,17 @@ namespace MonacoTest
                 AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;
             }
 
-
-
+            InitWebView();
         }
 
         private async void InitWebView()
         {
             await WebView.EnsureCoreWebView2Async();
-            string folderPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets");
-            WebView.CoreWebView2.SetVirtualHostNameToFolderMapping("myapp.local", folderPath, Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
+            string folderPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MonacoEditor");
 
+            Debug.WriteLine(folderPath);
+            WebView.CoreWebView2.SetVirtualHostNameToFolderMapping("myapp.local", folderPath, Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
+            WebView.Source = new Uri("https://myapp.local/index.html");
         }
     }
 }
