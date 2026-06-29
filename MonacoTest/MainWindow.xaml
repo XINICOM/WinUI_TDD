@@ -17,5 +17,6 @@
         <TitleBar x:Name="AppTitleBar"
                   Grid.Row="0"
                   Title="Monaco Test APP"/>
+        
     </Grid>
 </Window>

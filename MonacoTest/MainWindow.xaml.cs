@@ -34,6 +34,9 @@ namespace MonacoTest
             {
                 AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;
             }
+
+
+
         }
     }
 }
