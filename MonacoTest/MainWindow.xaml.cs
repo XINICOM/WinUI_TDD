@@ -13,6 +13,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading.Tasks;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
 
@@ -52,10 +53,7 @@ namespace MonacoTest
 
             WebView.WebMessageReceived += WebView_WebMessageReceived;
 
-            // todo
-            string script = "monaco.editor.getModels()[0].getValue();";
-            string content = await WebView.CoreWebView2.ExecuteScriptAsync(script);
-            Debug.WriteLine(content);
+
         }
 
         private void WebView_WebMessageReceived(WebView2 sender, CoreWebView2WebMessageReceivedEventArgs args)
@@ -70,6 +68,41 @@ namespace MonacoTest
             // todo
             Debug.WriteLine("====================" + DateTime.Now + "====================");
             Debug.WriteLine(string.Join(Environment.NewLine, messageLines));
+        }
+
+        private async void Submit_ClickAsync(object sender, RoutedEventArgs e)
+        {
+            // todo
+            string script = "monaco.editor.getModels()[0].getValue();";
+            string content = await WebView.CoreWebView2.ExecuteScriptAsync(script);
+            Debug.WriteLine(content);
+        }
+
+        private async void Set_ClickAsync(object sender, RoutedEventArgs e)
+        {
+            string newCode = "// 这是新代码";
+            string script = $"monaco.editor.getModels()[0].setValue('{newCode}');";
+            await WebView.CoreWebView2.ExecuteScriptAsync(script);
+        }
+
+        private async void Action_ClickAsync(object sender, RoutedEventArgs e)
+        {
+            string script = """
+                monaco.editor.defineTheme('custom-theme', {
+                    base: 'vs-dark',
+                    inherit: true,
+                    rules: [{ background: '333333' }],
+                    colors: {
+                        'editor.background': '#1e1e1e'
+                    }
+                });
+
+                monaco.editor.create(container, {
+                    theme: 'custom-theme',
+                    // 其他默认参数...
+                });
+                """;
+            await WebView.CoreWebView2.ExecuteScriptAsync(script);
         }
     }
 }
